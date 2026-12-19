@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="description" content="A Bozeman heating and cooling concept for Main Mechanical.">
+<title>Main Mechanical Heating &amp; Cooling | Bozeman, MT · Concept</title>
+<style>
+*{box-sizing:border-box}body,h1,h2,p{margin:0}body{background:#0b2032;color:#fff9ee;font:17px/1.55 system-ui,sans-serif}a{color:inherit}header{position:fixed;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:12px max(5vw,env(safe-area-inset-right)) 12px max(5vw,env(safe-area-inset-left));background:#081c30ee;z-index:10}.brand{text-decoration:none;font: bold 22px Georgia}.brand small{display:block;font:600 10px system-ui;letter-spacing:.19em;text-transform:uppercase;color:#aed5ec}.call,button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 22px;background:#ffc181;color:#142336;border-radius:32px;font:bold 16px system-ui;text-decoration:none;border:0;cursor:pointer;flex:none}.call:hover,button:hover{background:#ffdaaf}:focus-visible{outline:3px solid #62d7ff;outline-offset:4px}
+.hero{height:235vh}.stage{position:sticky;top:0;height:100svh;min-height:540px;overflow:hidden;background:linear-gradient(#122f4a,#416384)}canvas{position:absolute;inset:0;width:100%;height:100%}.intro,.after{position:absolute;left:7%;top:24%;width:43%}.after{opacity:0;pointer-events:none}.kicker{font:700 12px system-ui;text-transform:uppercase;letter-spacing:.2em;color:#ffd198}h1,h2{font:normal clamp(46px,6.8vw,110px)/.99 Georgia;letter-spacing:-.05em;margin:.24em 0}em{color:#ffcf9b}p{max-width:40ch;text-wrap:pretty}.cue{position:absolute;bottom:5%;left:7%;font-size:14px;font-weight:600}.cue span{margin-right:12px;color:#ffcf9b}.panel{padding:clamp(62px,9vw,160px) 7%;display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:center}.panel h2{font-size:clamp(40px,5vw,82px)}.light{background:#faf4e9;color:#122b40}.light .kicker{color:#844421}.light p{margin:18px 0 28px}.house{border:0;margin:0;padding:0}.house svg{display:block;width:100%}.house button{margin:4px;padding:0 14px;font-size:14px;background:transparent;border:1px solid #69808b}.house button[aria-pressed=true]{background:#122b40;color:white}.house div{text-align:center}#estimate{scroll-margin-top:72px}#estimate .call{margin-top:24px}form{display:grid;grid-template-columns:1fr 1fr;gap:14px}form p,button,output{grid-column:1/-1}label,input{display:block;font-size:16px;min-width:0}input{width:100%;margin-top:6px;padding:14px;border:1px solid #91abbb;border-radius:7px;background:#16344b;color:white;scroll-margin:100px}footer{padding:28px 7%;font-size:14px;color:#b4cad8;border-top:1px solid #345169}
+@media(max-width:899px),(prefers-reduced-motion:reduce){.hero{height:auto}.stage{position:relative}.after,.cue{display:none}.intro{top:18%;width:85%}.panel{grid-template-columns:1fr}.intro p{font-size:16px;max-width:33ch}h1{font-size:clamp(40px,8vw,68px)}}
+@media(max-width:560px){.num{display:none}.brand{font-size:18px}.brand small{font-size:9px}.call{padding:0 14px;font-size:14px}form{grid-template-columns:1fr}.stage{min-height:660px}.house button{padding:0 10px;margin:2px}.intro{top:105px}h1{font-size:clamp(40px,11vw,58px)}}
+@media(max-height:550px) and (min-width:561px){.intro{width:46%;top:100px}h1{font-size:44px}}
+.panel.light{padding-top:max(100px,9vw)}
+@media(min-width:900px) and (max-aspect-ratio:106/100){.intro,.after{top:14%;width:80%}}
+</style></head>
+<body id="top"><header><a class="brand" href="#top">Main Mechanical<small>Heating &amp; Cooling</small></a><a class="call" aria-label="Call Main Mechanical Heating and Cooling at 406 595 7301" href="tel:+14065957301">Call Now <span class="num">(406) 595-7301</span></a></header>
+<main><section class="hero"><div class="stage"><canvas role="img" aria-label="Illustration of a mountain home at dawn with windows glowing room by room"></canvas>
+<div class="intro"><div class="kicker">Bozeman, Montana</div><h1>One room<br>still <em>cold?</em></h1><p>That’s reason enough to call. Tell us where you feel the chill and when you notice it.</p></div>
+<div class="after"><div class="kicker">Main Mechanical</div><h2>Warmth in<br><em>every room.</em></h2><p>Start with the room that feels different.</p></div>
+<div class="cue"><span>↓</span> Scroll to warm the house</div></div></section>
+<section class="panel light xray"><div><div class="kicker">Before you call</div><h2>Where do you feel it?</h2><p>Choose a room to get a starting point for your call.</p><p id="hint" aria-live="polite">“The bedroom feels colder than the hallway when I wake up.”</p></div>
+<div class="house"><svg viewBox="0 0 420 254" role="img" aria-label="Three rooms beneath a peaked roof"><path fill="#152f42" d="M8 101L144 14l139 87h128v139H8Z"/><path d="M0 101L144 9l141 92H420" stroke="#a15333" stroke-width="7" fill="none"/>
+<g fill="#9dbfd0"><rect fill="#ffba72" x="20" y="113" width="120" height="115"/><rect x="150" y="113" width="120" height="115"/><rect x="280" y="113" width="120" height="115"/></g>
+<path fill="#183449" d="M31 176h96v27H31zm0-12h30v10H31zm130 1h98v39h-98zm8-15h82v13h-82zm123 12h96v45h-96zm0-28h40v23h-40zm50 0h46v23h-46z"/><circle cx="144" cy="74" r="18" fill="#ffca85"/></svg>
+<div><button aria-pressed="true">Bedroom</button><button aria-pressed="false">Living room</button><button aria-pressed="false">Kitchen</button></div></div></section>
+<section class="panel" id="estimate"><div><div class="kicker">Bozeman · Heating &amp; Cooling</div><h2>Let’s talk about your home.</h2><p>Call Main Mechanical with a question about an uneven temperature or furnace maintenance.</p><a class="call" href="tel:+14065957301" aria-label="Call Main Mechanical Heating and Cooling at 406 595 7301">Call Now (406) 595-7301</a></div>
+<form><p>Demo only. Use sample details. Nothing is sent or saved.</p><label>First name<input autocomplete="off"></label><label>Last name<input autocomplete="off"></label><label>Email<input type="email" autocomplete="off"></label><label>Phone<input type="tel" autocomplete="off"></label><button type="button">Preview callback request</button><output></output></form></section></main>
+<footer>Website concept by Forever Gold AI · Original illustration · Calls reach Main Mechanical directly.</footer>
+<script>
+const buttons=document.querySelectorAll('.house button'),rooms=document.querySelectorAll('.house rect');
+const hints=[document.querySelector('#hint').textContent,'“The living room feels chilly even when the heat is running.”','“The kitchen gets cold in the evening while the other rooms stay warm.”'];
+buttons.forEach((b,i)=>b.onclick=()=>{buttons.forEach((v,j)=>{v.setAttribute('aria-pressed',i===j);rooms[j].setAttribute('fill',i===j?'#ffba72':'#9dbfd0')});document.querySelector('#hint').textContent=hints[i]});
+document.querySelector('form').onsubmit=e=>e.preventDefault();
+document.querySelector('form button').onclick=()=>document.querySelector('output').textContent='Demo complete. No request was sent.';
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d',{alpha:false}),hero=document.querySelector('.hero'),motion=matchMedia('(prefers-reduced-motion:reduce)');
+function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function poly(col,...a){c.fillStyle=col;c.beginPath();for(let i=0;i<a.length;i+=2)c.lineTo(a[i],a[i+1]);c.closePath();c.fill()}
+function grad(y,end,a,b){let g=c.createLinearGradient(0,y,0,end);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+const clamp=x=>Math.max(0,Math.min(1,x));
+function pine(x,y,h,color){box(x-h*.012,y-h,h*.024,h,color);for(let i=1;i<9;i++){let w=h*(.045+i*.018),v=y-h+i*h*.105;poly(color,x-w,v,x,v-h*.24,x+w,v,x,v-h*.05)}}
+let last='',pending=false;
+function paint(){
+ pending=false;
+ let w=canvas.clientWidth,h=canvas.clientHeight,still=w<900||motion.matches,p=still?1:clamp(-hero.getBoundingClientRect().top/Math.max(1,hero.offsetHeight-h)),key=[w,h,p,still].join();
+ if(last===key)return;last=key;
+ let d=Math.min(devicePixelRatio,1.5,2048/Math.max(w,h));
+ if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
+ c.setTransform(d,0,0,d,0,0);
+ let narrow=w/h<1.06,base=h*(narrow?.84:.78),cx=w*(narrow?.5:.715),s=Math.min(w/(narrow?710:1380),h/820);
+ box(0,0,w,h,grad(0,base,'#071c34','#89b6d0'));
+ let seed=83;function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}
+ for(let i=0;i<160;i++)box(rand()*w,rand()*base,1.3,1.3,'#e5f6ffab');
+ let sun=c.createRadialGradient(cx,base-360*s,0,cx,base-360*s,510*s);sun.addColorStop(0,'#ffddb9');sun.addColorStop(1,'#ffc19500');box(0,0,w,h,sun);
+ c.save();c.translate(cx,base);c.scale(s,s);
+ for(let i=-6;i<=6;i++){let x=i*192-80,y=-280-rand()*157+p*14;poly('#577e9d',x-400,0,x,y,x+410,0);poly('#324f6f',x,y,x+410,0,x+85,-104);poly('#c2ddec',x-122,y*.69,x,y,x+106,y*.74,x+45,y+46,x+12,y+63,x-5,y+28,x-44,y+80,x-51,y+64)}
+ for(let i=-130;i<130;i++)pine(i*10,6,120+rand()*114+p*23,'#1b425b');
+ box(-1600,0,3200,1100,grad(0,250,'#b2cedd','#406180'));
+ c.scale(1+p*.09,1+p*.09);
+ poly('#466781',-315,0,300,0,520,50,-160,23);
+ box(114,-245,34,107,'#193349');box(108,-250,45,9,'#dae8ee');
+ box(-274,-162,548,162,'#142b3c');
+ for(let i=0;i<26;i++)box(-272,-158+i*6,544,2,'#254257');
+ poly('#0c2234',-312,-150,-183,-263,166,-263,307,-150);
+ poly('#d9eaf1',-310,-164,-180,-270,172,-270,310,-164);
+ poly('#83a9bf',-310,-164,310,-164,298,-151,-296,-151);
+ poly('#203b4e',-110,0,-110,-150,0,-256,110,-150,110,0);
+ poly('#e9f4f8',-137,-146,0,-279,137,-146,120,-146,0,-253,-120,-146);
+ for(let i=0;i<3;i++){
+ let x=(i-1)*177,y=i===1?-135:-118,heat=clamp((p-.18-i*.16)*5);
+ box(x-62,y-6,124,95,'#081b2b');box(x-56,y,112,83,'#547891');
+ c.globalAlpha=heat;let glow=c.createRadialGradient(x,y+40,0,x,y+40,131);glow.addColorStop(0,'#ffad51b0');glow.addColorStop(1,'#ff922000');box(x-136,y-96,272,272,glow);
+ box(x-56,y,112,83,grad(y,y+83,'#ffe9aa','#e98b43'));poly('#fac38188',x-51,0,x+51,0,x+108,96,x-32,96);c.globalAlpha=1;
+ for(let a of [-21,17])box(x+a,y,5,84,'#183042');box(x-56,y+25,112,4,'#183042');box(x-64,y+87,128,5,'#d3e5ef')}
+ c.restore();
+ c.save();c.translate(cx,base);c.scale(s*(1+p*.24),s*(1+p*.24));
+ for(let i=0;i<14;i++)pine((i%2?1:-1)*(345+rand()*560),40+rand()*140,230+rand()*410,'#0a263a');c.restore();
+ let shade=narrow?grad(h*.21,h*.63,'#071c34eb','#071c3400'):c.createLinearGradient(0,0,w*.68,0);
+ if(!narrow){shade.addColorStop(0,'#071c34fa');shade.addColorStop(.55,'#071c34da');shade.addColorStop(1,'#071c3400')}
+ box(0,0,w,h,shade);box(0,h*.83,w,h*.17,grad(h*.83,h,'#081c3000','#081c30bd'));
+ document.querySelector('.intro').style.opacity=still?1:clamp(1-(p-.28)*6);
+ document.querySelector('.after').style.opacity=still?0:clamp((p-.48)*5);
+ document.querySelector('.cue').style.opacity=clamp(1-p*6)
+}
+function draw(){if(!pending){pending=true;requestAnimationFrame(paint)}}
+addEventListener('scroll',draw,{passive:true});addEventListener('resize',draw);motion.onchange=draw;canvas.oncontextrestored=()=>{last='';draw()};paint()
+</script></body></html>
