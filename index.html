@@ -376,7 +376,9 @@ function openUnit(value,force=false){
 switcher.onclick=()=>{paused=true;schedule();override=!opened;openUnit(override)};
 function fitStage(){
  const room=Math.max(0,root.offsetHeight-(phoneHeight||innerHeight)+76);
- root.style.top=(76-Math.min(room,frame.offsetTop||room))+'px';
+ // Keep the complete tab hit area clear of the fixed header on short phones.
+ const limit=phoneHeight?Math.max(0,q('.tabs').offsetTop):frame.offsetTop||room;
+ root.style.top=(76-Math.min(room,limit))+'px';
  updateCut();
 }
 function updateCut(){
