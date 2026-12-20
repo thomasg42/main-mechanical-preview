@@ -217,14 +217,14 @@ footer a{margin-left:10px}
 }
 @media(max-width:380px){#systems .controls button{padding-inline:5px;font-size:12px}}
 #systems .magnify{background:#16384f;color:#fff;padding-inline:14px;margin-left:6px}
-.mechanism{transform-origin:0 0;transition:transform .55s ease;filter:drop-shadow(0 2px 3px #00111f)}
+.mechanism{transform-origin:0 0;overflow:hidden;border-radius:3%;background:#101e27}.lens{position:absolute;inset:0;transform-origin:0 0;transition:transform .78s cubic-bezier(.22,.68,.22,1)}.cut:before{content:"";position:absolute;inset:0;opacity:0;background:radial-gradient(#244156,#061626);transition:opacity .5s}.zoomed .cut:before{opacity:1}
 .internal{filter:drop-shadow(0 1px 2px #00111f)}
-.zoomed .mechanism{transform:var(--zoom)}
+.zoomed .lens{transform:var(--zoom)}
 .zoomed .lid,.zoomed .air{visibility:hidden}
-.zoomed .cut{background:radial-gradient(#244156,#061626)}
+
 .zoomed .internal{stroke-width:3;marker-end:url(#airHead);stroke-dasharray:8 14}
-.zoomed .mechanism{overflow:visible}
-@media(prefers-reduced-motion:reduce){.mechanism{transition:none}}
+
+@media(prefers-reduced-motion:reduce){.lens,.cut:before{transition:none}}
 @media(max-width:380px){#systems .inspect,#systems .magnify{min-width:0;padding-inline:10px}}
 </style></head>
 <body id="top"><header><a class="brand" href="#top">Main Mechanical<small>Heating &amp; Cooling</small></a><nav aria-label="Main"><a href="#service">Services</a><a href="#rooms">Your home</a><a href="#about">About</a><a href="#contact">Contact</a></nav><a class="call" aria-label="Call Main Mechanical Heating and Cooling at 406 595 7301" href="tel:+14065957301">Call Now <span class="num">(406) 595-7301</span></a></header>
@@ -331,7 +331,40 @@ const insideText=[
 ];
 let override=null, opened=false;
 const magnify=q('.magnify');
+// Clockwise corners measured on the 600 by 506.25 photo plane.
+const faces=[
+ [[250,187],[381,191],[381,354],[250,362]],
+ [[248,186],[381,190],[381,354],[248,362]],
+ [[165,134],[439,67],[446,167],[164,212]],
+ [[194,165],[354,146],[354,347],[194,333]],
+ [[261,225],[368,226],[368,450],[261,468]],
+ [[267,235],[374,234],[374,446],[267,466]]
+];
+// Map the normalized SVG viewport to the photographed quadrilateral.
+function fitFace(){
+ const svg=cut.querySelector('.mechanism');
+ if(!svg||!frame.clientWidth)return;
+ const corners=faces[pos], [[a,b],[c,d],[e,f],[g,h]]=corners;
+ const u=c-e,v=g-e,r=d-f,s=h-f,k=a-c+e-g,l=b-d+f-h;
+ const det=u*s-v*r, p=(k*s-v*l)/det,t=(u*l-k*r)/det;
+ const W=frame.getBoundingClientRect().width,H=frame.getBoundingClientRect().height;
+ const X=W/600,Y=H/506.25;
+ const m=[(c-a+c*p)*X/W,(d-b+d*p)*Y/W,0,p/W,(g-a+g*t)*X/H,(h-b+h*t)*Y/H,0,t/H,0,0,1,0,a*X,b*Y,0,1];
+ svg.style.transform='matrix3d('+m.join(',')+')';
+ const xs=corners.map(pt=>pt[0]),ys=corners.map(pt=>pt[1]);
+ const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+ const scale=Math.min(510/(right-left),420/(bottom-top));
+ cut.style.setProperty('--zoom','translate('+(300-scale*(left+right)/2)/6+'%,'+(253.125-scale*(top+bottom)/2)/5.0625+'%) scale('+scale+')');
+}
+new ResizeObserver(fitFace).observe(frame);
+let zoomTimer;
+function autoZoom(delay){
+ clearTimeout(zoomTimer);
+ if(opened&&!still.matches)zoomTimer=setTimeout(()=>{if(opened&&visible)zoomView(true)},delay);
+}
+
 function zoomView(on){
+ clearTimeout(zoomTimer);
  frame.classList.toggle('zoomed',on);
  magnify.textContent=on?'Full view':'Close-up';
  magnify.setAttribute('aria-pressed',on);
@@ -343,27 +376,26 @@ magnify.onclick=()=>{
 function renderCut(){
  const [x,y,w,h,dx,dy]=cabinets[pos];
  const src='inside-'+[0,0,1,2,3,4][pos]+'.webp';
- const aspect=[.93,.93,2.48,1.39,.636,.636][pos];const scale=Math.min(490/(h*aspect),420/h),sx=scale*h*aspect/w;
- const tx=300-(x+w/2)*sx,ty=253-(y+h/2)*scale;
- cut.style.setProperty('--zoom','translate('+tx/6+'%,'+ty/5.0625+'%) scale('+sx+','+scale+')');
  const routes=[
- 'M223 265 Q252 220 301 218 L310 172',
- 'M223 265 Q252 220 301 218 L310 172',
- 'M252 93 Q263 145 314 180V213',
- 'M330 167 Q292 180 252 248',
+ 'M218 265 Q252 220 301 218 L310 190',
+ 'M218 265 Q252 220 301 218 L310 190',
+ 'M262 111 Q263 145 314 180V210',
+ 'M329 168 Q292 180 252 248',
  'M344 396H320 Q294 389 295 354 V226',
- 'M298 395H310 Q320 380 320 350 V226'
+ 'M298 395H310 Q320 380 320 350 V232'
  ];
- cut.innerHTML='<svg class="mechanism" viewBox="0 0 600 506.25" aria-hidden="true"><defs><marker id="airHead" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path fill="#fff" d="M0 0L5 2.5L0 5L1 2.5Z"/></marker></defs><image href="'+src+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none"/><path class="pulse internal" d="'+routes[pos]+'" fill="none" stroke="'+(pos>3?'#ffbf76':'#97e4ff')+'"  stroke-width="4"/></svg>';
+ cut.innerHTML='<div class="lens"><svg class="mechanism" preserveAspectRatio="none" viewBox="'+[x,y,w,h].join(' ')+'" aria-hidden="true"><defs><marker id="airHead" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path fill="#fff" d="M0 0L5 2.5L0 5L1 2.5Z"/></marker></defs><image href="'+src+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none"/><path class="pulse internal" d="'+routes[pos]+'" fill="none" stroke="'+(pos>3?'#ffbf76':'#97e4ff')+'"  stroke-width="4"/></svg></div>';
  const lid=document.createElement('div');
  lid.className='lid';
- lid.style.cssText='background-image:url(equipment-'+pos+'.webp);clip-path:inset('+y/5.0625+'% '+(100-(x+w)/6)+'% '+(100-(y+h)/5.0625)+'% '+x/6+'%);--dx:'+dx/6+'%;--dy:'+dy/5.0625+'%';
- cut.append(lid);
+ lid.style.cssText='background-image:url(equipment-'+pos+'.webp);clip-path:polygon('+faces[pos].map(([a,b])=>a/6+'% '+b/5.0625+'%').join(',')+');--dx:'+dx/6+'%;--dy:'+dy/5.0625+'%';
+ cut.append(lid);fitFace();
+ if(opened&&!still.matches)lid.animate([{transform:'translate(0,0)'},{transform:'translate('+dx/6+'%,'+dy/5.0625+'%)'}],{delay:600,duration:720,fill:'backwards',easing:'ease-out'});
 }
 function openUnit(value,force=false){
  if(!force&&value===opened)return;
  const changed=opened!==value;opened=value;if(!opened)zoomView(false);if(changed&&pos>=3)drawAir();
  frame.classList.toggle('opened',value);
+ if(value&&(changed||force))autoZoom(force?1950:1320);
  switcher.textContent=value?'Close unit':'See inside';
  switcher.setAttribute('aria-pressed',value);
  if(!overlay.querySelector('[aria-pressed=true]'))detail.textContent=value?insideText[pos]:flowOn?'Tap a label to trace the air':'';
@@ -376,7 +408,7 @@ function fitStage(){
 }
 function updateCut(){
  const bounds=track.getBoundingClientRect(),range=bounds.height-root.offsetHeight;
- if(bounds.bottom<0||bounds.top>innerHeight)override=null;
+ if(bounds.bottom<0||bounds.top>innerHeight){override=null;openUnit(false);return}
  if(override===null)openUnit(!still.matches&&range>0&&(parseFloat(root.style.top)-bounds.top)/range>.20);
 }
 new ResizeObserver(fitStage).observe(root);
@@ -388,6 +420,9 @@ function drawAir(){
  toggle.setAttribute('aria-pressed',flowOn);
  detail.textContent=flowOn?(pos>3?'Upflow example · Tap a label to trace the air':'Tap a label to trace the air'):'';
  overlay.innerHTML=paths[pos].map(([label,path,x,y],i)=>{
+ if(opened&&pos<2)path=i?'M314 184 C314 112 315 81 358 38':'M49 321 Q92 262 250 265';
+ if(opened&&pos===2)path=i?'M298 192 C318 281 252 343 135 390':'M72 70 Q107 18 252 113';
+ if(opened&&pos===3)path=i?'M246 241 C187 259 123 310 60 367':'M466 106 Q374 101 327 154';
  if(pos===3&&i===0&&!opened)path='M539 119 Q515 168 359 217';
  if(pos>3&&i===1&&!opened)path=(pos===4?'M344 396 L295 226 ':'M298 395 L320 226 ')+path.slice(8);
  const color=i?['#98dfff','#ffb36f','#fff5d6','#fff5d6','#ffb36f','#ffb36f'][pos]:'#8ce7ff';
@@ -395,12 +430,13 @@ function drawAir(){
  }).join('');
  overlay.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
   paused=true;schedule();
+  clearTimeout(zoomTimer);
   const select=b.getAttribute('aria-pressed')!=='true';
   overlay.querySelectorAll('button').forEach((v,j)=>{v.setAttribute('aria-pressed',select&&i===j);v.parentElement.classList.toggle('dim',select&&j!==i)});
   detail.textContent=select?paths[pos][i][4]:'Tap a label to trace the air';
  });
 }
-toggle.onclick=()=>{flowOn=!flowOn;paused=true;schedule();drawAir();openUnit(opened,true)};
+toggle.onclick=()=>{flowOn=!flowOn;paused=true;schedule();drawAir();if(opened)detail.textContent=insideText[pos]};
 function schedule(){
  clearTimeout(timer);
  play.textContent=paused?'Play slides':'Pause slides';
@@ -408,6 +444,7 @@ function schedule(){
  if(visible&&!paused&&!document.hidden)timer=setTimeout(()=>show(pos+1,1),8000);
 }
 function show(n,dir=0){
+ zoomView(false);
  pos=(n+6)%6;
  const group=Math.floor(pos/2);
  topics.forEach((b,i)=>b.setAttribute('aria-pressed',i===group));
@@ -440,7 +477,7 @@ topics.forEach((b,i)=>b.onclick=()=>manual(i*2,Math.sign(i*2-pos)));
 modes.forEach((b,i)=>b.onclick=()=>manual(pos-pos%2+i,Math.sign(i-pos%2)));
 q('.prev').onclick=()=>manual(pos-1,-1);
 q('.next').onclick=()=>manual(pos+1,1);
-play.onclick=()=>{zoomView(false);paused=!paused;schedule()};
+play.onclick=()=>{paused=!paused;schedule()};
 root.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const d=e.key==='ArrowRight'?1:-1;manual(pos+d,d)}});
 root.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')&&e.target!==play){paused=true;schedule()}});
 frame.onpointerdown=e=>{if(e.target.closest('button'))return;start=[e.clientX,e.clientY];frame.setPointerCapture(e.pointerId)};
