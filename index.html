@@ -137,15 +137,22 @@ footer a{margin-left:10px}
 #systems button{grid-column:auto;background:none;border:0;color:white;font:600 15px system-ui;min-height:48px;padding:0 14px;cursor:pointer}
 #systems .tabs button{border-radius:0;border-bottom:2px solid #ffffff36;background:none;padding:0 8px}
 #systems .tabs [aria-pressed=true]{color:#ffc181;border-color:currentColor}
-#systems svg{display:block;width:100%;--heat:#ffb36c}
-#systems .cool{--heat:#77dcff}
-.flow{stroke-dasharray:6 17;animation:air 1.4s linear infinite}
-.cool .transfer{animation-direction:reverse}
-@keyframes air{to{stroke-dashoffset:-92}}
-@media(max-width:850px){#systems{display:flex;flex-direction:column;text-align:center}#systems p{margin:12px auto}#systems svg{max-width:550px}#systems button{font-size:13px;padding:0 10px}.panorama{aspect-ratio:1.52;mask-image:linear-gradient(transparent,black 18%,black 88%,transparent)}.sceneHome{width:152%;left:-26%;background-image:url(exterior-small.webp)}.house span{font-size:12px;padding:6px 7px}#rooms #hint{min-height:3.8em}}
-@media(prefers-reduced-motion:reduce){.flow{animation:none}.house button:before,.sceneHome{transition:none}} #systems.paused .flow{animation-play-state:paused}#systems #pauseFlow{font-size:13px;text-decoration:underline;color:#c3d8e6}@media(prefers-reduced-motion:reduce){#pauseFlow{display:none}}@media(max-width:850px){.house span{top:86%}}@media(min-aspect-ratio:2/1){.panorama{width:min(100%,180svh)}} </style></head>
+@media(max-width:850px){#systems{display:flex;flex-direction:column;text-align:center}#systems p{margin:12px auto}#systems button{font-size:13px;padding:0 10px}.panorama{aspect-ratio:1.52;mask-image:linear-gradient(transparent,black 18%,black 88%,transparent)}.sceneHome{width:152%;left:-26%;background-image:url(exterior-small.webp)}.house span{font-size:12px;padding:6px 7px}#rooms #hint{min-height:3.8em}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}.house button:before,.sceneHome{transition:none}}@media(max-width:850px){.house span{top:86%}}@media(min-aspect-ratio:2/1){.panorama{width:min(100%,180svh)}} 
+#systems .equipment{position:relative;aspect-ratio:32/27;width:100%;overflow:hidden;touch-action:pan-y pinch-zoom;border-radius:16px;background:#102739}
+.equipment img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#systems figure{margin:0;width:100%;max-width:780px}
+#systems .caption{font:600 clamp(13px,1.25vw,18px) system-ui;color:#ffce99;white-space:pre-wrap;margin:12px 0 4px}
+#systems .controls{display:flex;align-items:center;gap:8px;margin-top:22px}
+#systems .controls button{border:1px solid #ffffff60;min-width:48px;border-radius:32px;font-size:21px}
+#systems .controls .rotation{font-size:14px;border:0}
+#systems button:focus-visible{outline:2px solid #ffcd98;outline-offset:2px}
+#systems small{color:#c1d4e2;font-size:12px}
+#systems #explain{min-height:8em}
+@media(max-width:850px){#systems{padding:16px 4%}#systems .controls{justify-content:center;margin:5px 0 10px}#systems #explain{font-size:15px;min-height:6.3em;margin:6px auto}#systems figure{max-width:480px}#systems .tabs button{padding-inline:6px}}
+</style></head>
 <body id="top"><header><a class="brand" href="#top">Main Mechanical<small>Heating &amp; Cooling</small></a><nav aria-label="Main"><a href="#service">Services</a><a href="#rooms">Your home</a><a href="#about">About</a><a href="#contact">Contact</a></nav><a class="call" aria-label="Call Main Mechanical Heating and Cooling at 406 595 7301" href="tel:+14065957301">Call Now <span class="num">(406) 595-7301</span></a></header>
-<main><section class="hero"><div class="stage"><span class="concept">Concept preview · AI imagery</span><div class="landscape">
+<main><section class="hero"><div class="stage"><div class="landscape">
 <img src="exterior.webp" srcset="exterior-small.webp 1280w, exterior.webp 2560w" sizes="(max-width: 899px) 140vw, 110vw" alt="Snowy mountain home near Bozeman at dawn, with three rooms warming as you scroll">
 <img class="ridge" src="exterior.webp" srcset="exterior-small.webp 1280w, exterior.webp 2560w" sizes="(max-width: 899px) 140vw, 110vw" alt="" aria-hidden="true"><img class="front" src="exterior.webp" srcset="exterior-small.webp 1280w, exterior.webp 2560w" sizes="(max-width: 899px) 140vw, 110vw" alt="" aria-hidden="true"><div class="lit" style="left:25.703125%;top:57.36111111111111%;--step:0"><i></i><i></i><i></i></div>
 <div class="lit" style="left:43.359375%;top:57.36111111111111%;--step:1"><i></i><i></i><i></i></div>
@@ -166,34 +173,9 @@ footer a{margin-left:10px}
 <a href="#systems">Explore the equipment ↓</a></div></section>
 <section id="systems"><div><div class="kicker">Inside your home</div><h2>Follow the <em>heat.</em></h2>
 <div class="tabs"><button>Heat pump</button><button>Mini-split</button><button>Furnace</button></div>
-<p id="explain" aria-live="polite"></p><div class="choices"><button></button><button></button></div><button id="pauseFlow" aria-pressed="false">Pause airflow</button></div>
-<svg viewBox="0 0 600 390" role="img" aria-label="Illustrated heating and cooling equipment" font-family="system-ui" font-size="19" fill="#eff7ff">
-<defs>
-<linearGradient id="metal" x2=".35" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#c4d3db"/><stop offset="1" stop-color="#687f91"/></linearGradient>
-<linearGradient id="copper" gradientUnits="userSpaceOnUse" x1="205" x2="338"><stop stop-color="#af6133"/><stop offset=".45" stop-color="#ffdb9c"/><stop offset="1" stop-color="#dd753e"/></linearGradient>
-<g id="fan"><circle r="64" fill="#071827" stroke="#92a5b5" stroke-width="5"/>
-<path transform="rotate(0)" d="M0 0 Q-37 -35 0 -59 Q36 -53 0 0" fill="url(#metal)"/><path transform="rotate(51.42857142857143)" d="M0 0 Q-37 -35 0 -59 Q36 -53 0 0" fill="url(#metal)"/><path transform="rotate(102.85714285714286)" d="M0 0 Q-37 -35 0 -59 Q36 -53 0 0" fill="url(#metal)"/><path transform="rotate(154.28571428571428)" d="M0 0 Q-37 -35 0 -59 Q36 -53 0 0" fill="url(#metal)"/><path transform="rotate(205.71428571428572)" d="M0 0 Q-37 -35 0 -59 Q36 -53 0 0" fill="url(#metal)"/><path transform="rotate(257.14285714285717)" d="M0 0 Q-37 -35 0 -59 Q36 -53 0 0" fill="url(#metal)"/><path transform="rotate(308.57142857142856)" d="M0 0 Q-37 -35 0 -59 Q36 -53 0 0" fill="url(#metal)"/>
-<circle r="12" fill="#374e60"/><circle r="21" fill="none" stroke="#081c30" stroke-width="2"/><circle r="33" fill="none" stroke="#081c30" stroke-width="2"/><circle r="46" fill="none" stroke="#081c30" stroke-width="2"/><circle r="56" fill="none" stroke="#081c30" stroke-width="2"/></g>
-</defs>
-<g id="pump">
-<path d="M260 32V322L551 345" fill="none" stroke="#668499" stroke-width="3"/>
-<path d="M202 250H280V112H368" fill="none" stroke="#638299" stroke-width="10"/>
-<path class="flow transfer" d="M202 250H280V112H368" fill="none" stroke="var(--heat)" stroke-width="6"/>
-<path d="M35 168l27 -16h164v148l-27 16" fill="#748d9f"/>
-<rect x="35" y="168" width="165" height="148" rx="8" fill="url(#metal)"/><use href="#fan" transform="translate(117 241)"/>
-<text x="40" y="350">Outdoor unit</text>
-<g id="duct"><path d="M375 140V62H547" stroke="#7692a4" stroke-width="39" fill="none"/><rect x="327" y="106" width="106" height="158" rx="6" fill="url(#metal)"/><use href="#fan" transform="translate(380 205) scale(.62)"/>
-<path d="M555 238H380V62H573" fill="none" stroke="#acc9de" stroke-width="5" class="flow"/>
-<path d="M380 146V62H573" fill="none" stroke="var(--heat)" stroke-width="7" class="flow"/>
-<text x="450" y="111">Supply air</text><text x="451" y="275">Return air</text></g>
-<g id="wall"><rect x="326" y="64" width="230" height="88" rx="13" fill="url(#metal)"/><path d="M344 135H539" stroke="#173448" stroke-width="10"/>
-<path d="M360 144q0 86 54 126" class="flow" stroke="var(--heat)" stroke-width="4" fill="none"/><path d="M395 144q0 86 54 126" class="flow" stroke="var(--heat)" stroke-width="4" fill="none"/><path d="M430 144q0 86 54 126" class="flow" stroke="var(--heat)" stroke-width="4" fill="none"/><path d="M465 144q0 86 54 126" class="flow" stroke="var(--heat)" stroke-width="4" fill="none"/><path d="M500 144q0 86 54 126" class="flow" stroke="var(--heat)" stroke-width="4" fill="none"/><text x="341" y="310">Room air</text></g>
-<text x="38" y="114" fill="var(--heat)" id="direction"></text></g>
-<g id="furnace"><path d="M175 45l50 -25h199v319l-50 28" fill="#678398"/><rect x="175" y="45" width="199" height="322" rx="6" stroke="url(#metal)" stroke-width="14" fill="#0c2032"/>
-<path d="M205 77h133" stroke="url(#copper)" stroke-width="20" stroke-linecap="round"/><path d="M205 110h133" stroke="url(#copper)" stroke-width="20" stroke-linecap="round"/><path d="M205 143h133" stroke="url(#copper)" stroke-width="20" stroke-linecap="round"/><path d="M205 176h133" stroke="url(#copper)" stroke-width="20" stroke-linecap="round"/>
-<use href="#fan" transform="translate(273 277)"/><path d="M25 280H190M274 215V12" stroke="#ffca89" class="flow" stroke-width="5"/>
-<text x="17" y="258">Return air</text><text x="443" y="285">Blower</text><text x="440" y="85">Primary</text><g id="second"><path d="M205 207h135" stroke="#88d7ff" stroke-width="14"/><path d="M340 207H430" stroke="#88d7ff"/><text x="438" y="213">Secondary</text></g></g>
-</svg></section><section class="story" id="comfort"><div class="story-frame">
+<p id="explain" aria-live="polite"></p><div class="choices"><button></button><button></button></div><div class="controls"><button class="prev" aria-label="Previous view">←</button><button class="next" aria-label="Next view">→</button><button class="rotation">Pause slides</button></div></div>
+<figure><div class="equipment"></div><figcaption><div class="caption"></div><small>AI equipment illustration</small></figcaption></figure></section>
+<section class="story" id="comfort"><div class="story-frame">
 <div class="photo"><img src="comfort.webp" srcset="comfort-small.webp 1600w, comfort.webp 2400w" sizes="100vw" width="2400" height="1350" alt="Illustration of a parent and child reading by a snowy window." loading="lazy"></div>
 <div class="words"><div class="kicker">02 &nbsp; / &nbsp; Everyday comfort</div>
 <h2>Back to your <em>favorite spot.</em></h2>
@@ -210,25 +192,64 @@ footer a{margin-left:10px}
 <form><p>Demo only. Use sample details. Nothing is sent or saved.</p><label>First name<input autocomplete="off"></label><label>Last name<input autocomplete="off"></label><label>Email<input type="email" autocomplete="off"></label><label>Phone<input type="tel" autocomplete="off"></label><button type="button">Preview callback request</button><output></output></form></section></main>
 <footer>Website concept by Forever Gold AI · Independent preview · All scenes are AI illustrations. People, homes and equipment are illustrative. Calls and email reach Main Mechanical directly.</footer>
 <script>
-const pauseFlow=document.querySelector('#pauseFlow');
-pauseFlow.onclick=()=>{const paused=document.querySelector('#systems').classList.toggle('paused');pauseFlow.textContent=paused?'Resume airflow':'Pause airflow';pauseFlow.setAttribute('aria-pressed',paused)};
-const modes=[
-[['Winter','Summer'],['In winter, a heat pump moves heat indoors. Ducts carry warm air to the rooms and bring room air back.','In summer, heat moves outside. The ducts still carry air in the same direction, now delivering cool air.']],
-[['Indoor unit','Outdoor unit'],['The wall unit draws in room air and sends it back across the room. Follow the refrigerant lines through the wall.','The outdoor unit exchanges heat with the air outside. Refrigerant carries heat between the units.']],
-[['Standard','Condensing'],['The blower moves air across the primary heat exchanger. Warm air then travels through the ducts.','A second heat exchanger captures more heat from exhaust gases before they leave the furnace.']]];
-const types=[...document.querySelectorAll('#systems .tabs button')],options=[...document.querySelectorAll('#systems .choices button')];
-function displaySystem(i,j){
- const el=id=>document.getElementById(id);
- types.forEach((b,n)=>b.setAttribute('aria-pressed',n===i));
- options.forEach((b,n)=>{b.textContent=modes[i][0][n];b.setAttribute('aria-pressed',n===j);b.onclick=()=>displaySystem(i,n)});
- el('explain').textContent=modes[i][1][j];
- for(const [id,show] of Object.entries({pump:i!==2,duct:i===0,wall:i===1,furnace:i===2,second:j===1}))el(id).style.display=show?'':'none';
- el('pump').classList.toggle('cool',!i&&!!j);
- el('wall').style.opacity=j?.44:1;
- el('direction').textContent=i?(j?'Outdoor side':'Line set →'):(j?'← Heat out':'Heat in →');
- el('pump').querySelector('use').style.opacity=i&&!j?.45:1;
+{
+const root=document.querySelector('#systems'), q=s=>root.querySelector(s);
+const topics=[...root.querySelectorAll('.tabs button')], modes=[...root.querySelectorAll('.choices button')];
+const views=[
+['Winter','Heat moves indoors','The outdoor coil absorbs heat from outside air. Refrigerant carries it inside, where a blower sends warm air through the ducts.'],
+['Summer','Heat moves outdoors','The refrigerant cycle reverses. The indoor coil absorbs heat from your home and the outdoor unit releases it outside.'],
+['Indoor unit','Comfort in one room','The wall unit draws room air across a coil and blows it back into the room. It can heat or cool without ducts.'],
+['Outdoor unit','Two units, one system','Refrigerant lines connect the outdoor unit to the wall unit. They carry heat between the two while the room air stays indoors.'],
+['Standard','A single heat exchanger','In a conventional gas furnace, the blower moves household air across the heat exchanger. Combustion gases leave through a separate flue.'],
+['Condensing','More heat from the exhaust','A second heat exchanger recovers more heat from the exhaust. As the gases cool, water vapor condenses and the water drains away.']];
+const still=matchMedia('(prefers-reduced-motion: reduce)'), frame=q('.equipment'), play=q('.rotation');
+let pos=0, timer,visible=false,paused=still.matches,start=null;
+function schedule(){
+ clearTimeout(timer);
+ play.textContent=paused?'Play slides':'Pause slides';
+ q('.caption').setAttribute('aria-live',paused?'polite':'off');
+ if(visible&&!paused&&!document.hidden)timer=setTimeout(()=>show(pos+1,1),8000);
 }
-types.forEach((b,i)=>b.onclick=()=>displaySystem(i,0));displaySystem(0,0);
+function show(n,dir=0){
+ pos=(n+6)%6;
+ const group=Math.floor(pos/2);
+ topics.forEach((b,i)=>b.setAttribute('aria-pressed',i===group));
+ modes.forEach((b,i)=>{b.textContent=views[group*2+i][0];b.setAttribute('aria-pressed',i===pos%2)});
+ q('#explain').textContent=views[pos][2];
+ q('.caption').textContent='0'+(pos+1)+' / 06   ·   '+views[pos][1];
+ const old=frame.querySelector('img:last-of-type'), img=document.createElement('img');
+ img.alt=topics[group].textContent+' — '+views[pos][0]+', AI illustration';
+ img.src='equipment-'+pos+'.webp';
+ frame.querySelectorAll("img").forEach(node=>{if(node!==old)node.remove()});
+ if(old){old.setAttribute("aria-hidden","true");old.getAnimations().forEach(a=>a.cancel())}
+ frame.append(img);
+ if(old){
+  if(dir&&!still.matches){
+   const opt={duration:620,easing:'cubic-bezier(.22,.68,.22,1)'};
+   old.animate([{transform:'translateX(0)'},{transform:'translateX('+(-100*dir)+'%)'}],opt).onfinish=()=>old.remove();
+   img.animate([{transform:'translateX('+(100*dir)+'%)'},{transform:'translateX(0)'}],opt);
+  }else old.remove();
+ }
+ schedule();
+}
+function manual(n,d){paused=true;show(n,d)}
+topics.forEach((b,i)=>b.onclick=()=>manual(i*2,Math.sign(i*2-pos)));
+modes.forEach((b,i)=>b.onclick=()=>manual(pos-pos%2+i,Math.sign(i-pos%2)));
+q('.prev').onclick=()=>manual(pos-1,-1);
+q('.next').onclick=()=>manual(pos+1,1);
+play.onclick=()=>{paused=!paused;schedule()};
+root.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const d=e.key==='ArrowRight'?1:-1;manual(pos+d,d)}});
+root.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')&&e.target!==play){paused=true;schedule()}});
+frame.onpointerdown=e=>{start=[e.clientX,e.clientY];frame.setPointerCapture(e.pointerId)};
+frame.onpointercancel=()=>start=null;
+frame.onpointerup=e=>{if(!start)return;const dx=start[0]-e.clientX,dy=start[1]-e.clientY;start=null;if(Math.abs(dx)>Math.max(40,Math.abs(dy)*1.4))manual(pos+Math.sign(dx),Math.sign(dx))};
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting&&entry.intersectionRatio>=.25;
+ if(visible&&!frame.dataset.ready){frame.dataset.ready='1';for(let i=1;i<6;i++){const preload=new Image();preload.src='equipment-'+i+'.webp'}}
+ schedule()},{threshold:0.25}).observe(frame);
+document.addEventListener('visibilitychange',schedule);
+still.addEventListener('change',()=>{paused=true;schedule()});
+show(0);
+}
 const roomTrack=document.querySelector('.room-track');
 let selectedManually=false,autoRoom=-1;
 const buttons=document.querySelectorAll('.house button');
