@@ -216,16 +216,11 @@ footer a{margin-left:10px}
  #systems .caption{min-height:1.6em}
 }
 @media(max-width:380px){#systems .controls button{padding-inline:5px;font-size:12px}}
-#systems .magnify{background:#16384f;color:#fff;padding-inline:14px;margin-left:6px}
-.mechanism{transform-origin:0 0;overflow:hidden;border-radius:3%;background:#101e27}.lens{position:absolute;inset:0;transform-origin:0 0;transition:transform .78s cubic-bezier(.22,.68,.22,1)}.cut:before{content:"";position:absolute;inset:0;opacity:0;background:radial-gradient(#244156,#061626);transition:opacity .5s}.zoomed .cut:before{opacity:1}
+.mechanism{transform-origin:0 0;overflow:hidden;border-radius:3%;background:#101e27}
 .internal{filter:drop-shadow(0 1px 2px #00111f)}
-.zoomed .lens{transform:var(--zoom)}
-.zoomed .lid,.zoomed .air{visibility:hidden}
 
-.zoomed .internal{stroke-width:3;marker-end:url(#airHead);stroke-dasharray:8 14}
 
-@media(prefers-reduced-motion:reduce){.lens,.cut:before{transition:none}}
-@media(max-width:380px){#systems .inspect,#systems .magnify{min-width:0;padding-inline:10px}}
+@media(max-width:380px){#systems .inspect{min-width:0;padding-inline:10px}}
 </style></head>
 <body id="top"><header><a class="brand" href="#top">Main Mechanical<small>Heating &amp; Cooling</small></a><nav aria-label="Main"><a href="#service">Services</a><a href="#rooms">Your home</a><a href="#about">About</a><a href="#contact">Contact</a></nav><a class="call" aria-label="Call Main Mechanical Heating and Cooling at 406 595 7301" href="tel:+14065957301">Call Now <span class="num">(406) 595-7301</span></a></header>
 <main><section class="hero"><div class="stage"><div class="landscape">
@@ -250,7 +245,7 @@ footer a{margin-left:10px}
 <div class="holdUnits"><section id="systems"><div><div class="kicker">Inside your home</div><h2>Follow the <em>heat.</em></h2>
 <div class="tabs"><button>Heat pump</button><button>Mini-split</button><button>Furnace</button></div>
 <p id="explain" aria-live="polite"></p><div class="choices"><button></button><button></button></div><div class="controls"><button class="prev" aria-label="Previous view">←</button><button class="next" aria-label="Next view">→</button><button class="airToggle"></button><button class="rotation">Pause slides</button></div></div>
-<figure><div class="equipment"><div class="cut"></div><div class="air"></div></div><figcaption><button class="inspect">See inside</button><button class="magnify" aria-pressed="false">Close-up</button><div class="airDetail" aria-live="polite"></div><div class="caption"></div><small>Illustrative cutaway · AI equipment image</small></figcaption></figure></section></div>
+<figure><div class="equipment"><div class="cut"></div><div class="air"></div></div><figcaption><button class="inspect">See inside</button><div class="airDetail" aria-live="polite"></div><div class="caption"></div><small>Illustrative cutaway · AI equipment image</small></figcaption></figure></section></div>
 <section class="story" id="comfort"><div class="story-frame">
 <div class="photo"><img src="comfort.webp" srcset="comfort-small.webp 1600w, comfort.webp 2400w" sizes="100vw" width="2400" height="1350" alt="Illustration of a parent and child reading by a snowy window." loading="lazy"></div>
 <div class="words"><div class="kicker">02 &nbsp; / &nbsp; Everyday comfort</div>
@@ -330,7 +325,6 @@ const insideText=[
  'Air passes the secondary exchanger first, then the hotter primary exchanger. Exhaust travels separately.'
 ];
 let override=null, opened=false;
-const magnify=q('.magnify');
 // Clockwise corners measured on the 600 by 506.25 photo plane.
 const faces=[
  [[250,187],[381,191],[381,354],[250,362]],
@@ -351,28 +345,8 @@ function fitFace(){
  const X=W/600,Y=H/506.25;
  const m=[(c-a+c*p)*X/W,(d-b+d*p)*Y/W,0,p/W,(g-a+g*t)*X/H,(h-b+h*t)*Y/H,0,t/H,0,0,1,0,a*X,b*Y,0,1];
  svg.style.transform='matrix3d('+m.join(',')+')';
- const xs=corners.map(pt=>pt[0]),ys=corners.map(pt=>pt[1]);
- const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
- const scale=Math.min(510/(right-left),420/(bottom-top));
- cut.style.setProperty('--zoom','translate('+(300-scale*(left+right)/2)/6+'%,'+(253.125-scale*(top+bottom)/2)/5.0625+'%) scale('+scale+')');
 }
 new ResizeObserver(fitFace).observe(frame);
-let zoomTimer;
-function autoZoom(delay){
- clearTimeout(zoomTimer);
- if(opened&&!still.matches)zoomTimer=setTimeout(()=>{if(opened&&visible)zoomView(true)},delay);
-}
-
-function zoomView(on){
- clearTimeout(zoomTimer);
- frame.classList.toggle('zoomed',on);
- magnify.textContent=on?'Full view':'Close-up';
- magnify.setAttribute('aria-pressed',on);
-}
-magnify.onclick=()=>{
- paused=true;schedule();override=true;openUnit(true);
- zoomView(!frame.classList.contains('zoomed'));
-};
 function renderCut(){
  const [x,y,w,h,dx,dy]=cabinets[pos];
  const src='inside-'+[0,0,1,2,3,4][pos]+'.webp';
@@ -384,7 +358,7 @@ function renderCut(){
  'M344 396H320 Q294 389 295 354 V226',
  'M298 395H310 Q320 380 320 350 V232'
  ];
- cut.innerHTML='<div class="lens"><svg class="mechanism" preserveAspectRatio="none" viewBox="'+[x,y,w,h].join(' ')+'" aria-hidden="true"><defs><marker id="airHead" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path fill="#fff" d="M0 0L5 2.5L0 5L1 2.5Z"/></marker></defs><image href="'+src+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none"/><path class="pulse internal" d="'+routes[pos]+'" fill="none" stroke="'+(pos>3?'#ffbf76':'#97e4ff')+'"  stroke-width="4"/></svg></div>';
+ cut.innerHTML='<svg class="mechanism" preserveAspectRatio="none" viewBox="'+[x,y,w,h].join(' ')+'" aria-hidden="true"><image href="'+src+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none"/><path class="pulse internal" d="'+routes[pos]+'" fill="none" stroke="'+(pos>3?'#ffbf76':'#97e4ff')+'"  stroke-width="4"/></svg>';
  const lid=document.createElement('div');
  lid.className='lid';
  lid.style.cssText='background-image:url(equipment-'+pos+'.webp);clip-path:polygon('+faces[pos].map(([a,b])=>a/6+'% '+b/5.0625+'%').join(',')+');--dx:'+dx/6+'%;--dy:'+dy/5.0625+'%';
@@ -393,9 +367,8 @@ function renderCut(){
 }
 function openUnit(value,force=false){
  if(!force&&value===opened)return;
- const changed=opened!==value;opened=value;if(!opened)zoomView(false);if(changed&&pos>=3)drawAir();
+ const changed=opened!==value;opened=value;if(changed&&pos>=3)drawAir();
  frame.classList.toggle('opened',value);
- if(value&&(changed||force))autoZoom(force?1950:1320);
  switcher.textContent=value?'Close unit':'See inside';
  switcher.setAttribute('aria-pressed',value);
  if(!overlay.querySelector('[aria-pressed=true]'))detail.textContent=value?insideText[pos]:flowOn?'Tap a label to trace the air':'';
@@ -430,7 +403,6 @@ function drawAir(){
  }).join('');
  overlay.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
   paused=true;schedule();
-  clearTimeout(zoomTimer);
   const select=b.getAttribute('aria-pressed')!=='true';
   overlay.querySelectorAll('button').forEach((v,j)=>{v.setAttribute('aria-pressed',select&&i===j);v.parentElement.classList.toggle('dim',select&&j!==i)});
   detail.textContent=select?paths[pos][i][4]:'Tap a label to trace the air';
@@ -444,7 +416,6 @@ function schedule(){
  if(visible&&!paused&&!document.hidden)timer=setTimeout(()=>show(pos+1,1),8000);
 }
 function show(n,dir=0){
- zoomView(false);
  pos=(n+6)%6;
  const group=Math.floor(pos/2);
  topics.forEach((b,i)=>b.setAttribute('aria-pressed',i===group));
