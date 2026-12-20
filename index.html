@@ -143,13 +143,26 @@ footer a{margin-left:10px}
 .equipment img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 #systems figure{margin:0;width:100%;max-width:780px}
 #systems .caption{font:600 clamp(13px,1.25vw,18px) system-ui;color:#ffce99;white-space:pre-wrap;margin:12px 0 4px}
-#systems .controls{display:flex;align-items:center;gap:8px;margin-top:22px}
+#systems .controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:22px}
 #systems .controls button{border:1px solid #ffffff60;min-width:48px;border-radius:32px;font-size:21px}
 #systems .controls .rotation{font-size:14px;border:0}
 #systems button:focus-visible{outline:2px solid #ffcd98;outline-offset:2px}
 #systems small{color:#c1d4e2;font-size:12px}
 #systems #explain{min-height:8em}
 @media(max-width:850px){#systems{padding:16px 4%}#systems .controls{justify-content:center;margin:5px 0 10px}#systems #explain{font-size:15px;min-height:6.3em;margin:6px auto}#systems figure{max-width:480px}#systems .tabs button{padding-inline:6px}}
+
+.air,.stream,.stream svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.air{z-index:1}
+.stream svg{filter:drop-shadow(0 1px 3px #00192a)}
+.pulse{stroke-dasharray:12 32;animation:airMove 1.1s linear infinite}
+@keyframes airMove{to{stroke-dashoffset:-44}}
+#systems .stream button{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;background:#071a2ee8;color:inherit;border:1px solid currentColor;border-radius:32px;font-size:clamp(12px,1.1vw,16px);padding:0 10px;white-space:nowrap;min-height:48px}
+#systems .stream button[aria-pressed=true]{background:#fff;color:#071a2e}
+.stream.dim svg{opacity:.18}
+#systems .airToggle{background:#16384f;border-radius:28px;color:#b5eeff;min-height:48px}
+#systems .airDetail{min-height:4.6em;color:#e2edf6;font-size:15px;line-height:1.45;margin-top:8px}
+@media(max-width:850px){#systems .controls{gap:3px;flex-wrap:wrap}#systems .controls button{padding:0 7px;font-size:13px}#systems .controls .prev,#systems .controls .next{font-size:19px}#systems .stream button{font-size:12px;padding:0 7px}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
 </style></head>
 <body id="top"><header><a class="brand" href="#top">Main Mechanical<small>Heating &amp; Cooling</small></a><nav aria-label="Main"><a href="#service">Services</a><a href="#rooms">Your home</a><a href="#about">About</a><a href="#contact">Contact</a></nav><a class="call" aria-label="Call Main Mechanical Heating and Cooling at 406 595 7301" href="tel:+14065957301">Call Now <span class="num">(406) 595-7301</span></a></header>
 <main><section class="hero"><div class="stage"><div class="landscape">
@@ -173,8 +186,8 @@ footer a{margin-left:10px}
 <a href="#systems">Explore the equipment ↓</a></div></section>
 <section id="systems"><div><div class="kicker">Inside your home</div><h2>Follow the <em>heat.</em></h2>
 <div class="tabs"><button>Heat pump</button><button>Mini-split</button><button>Furnace</button></div>
-<p id="explain" aria-live="polite"></p><div class="choices"><button></button><button></button></div><div class="controls"><button class="prev" aria-label="Previous view">←</button><button class="next" aria-label="Next view">→</button><button class="rotation">Pause slides</button></div></div>
-<figure><div class="equipment"></div><figcaption><div class="caption"></div><small>AI equipment illustration</small></figcaption></figure></section>
+<p id="explain" aria-live="polite"></p><div class="choices"><button></button><button></button></div><div class="controls"><button class="prev" aria-label="Previous view">←</button><button class="next" aria-label="Next view">→</button><button class="airToggle"></button><button class="rotation">Pause slides</button></div></div>
+<figure><div class="equipment"><div class="air"></div></div><figcaption><div class="airDetail" aria-live="polite"></div><div class="caption"></div><small>AI equipment illustration</small></figcaption></figure></section>
 <section class="story" id="comfort"><div class="story-frame">
 <div class="photo"><img src="comfort.webp" srcset="comfort-small.webp 1600w, comfort.webp 2400w" sizes="100vw" width="2400" height="1350" alt="Illustration of a parent and child reading by a snowy window." loading="lazy"></div>
 <div class="words"><div class="kicker">02 &nbsp; / &nbsp; Everyday comfort</div>
@@ -204,6 +217,36 @@ const views=[
 ['Condensing','More heat from the exhaust','A second heat exchanger recovers more heat from the exhaust. As the gases cool, water vapor condenses and the water drains away.']];
 const still=matchMedia('(prefers-reduced-motion: reduce)'), frame=q('.equipment'), play=q('.rotation');
 let pos=0, timer,visible=false,paused=still.matches,start=null;
+// Coordinates follow the six fixed 32:27 photos. Furnace paths show an upflow example.
+const outdoor=['Air in','M49 321 Q92 262 223 265',95,367,'Outside air enters through the coil on the sides of the cabinet.'];
+const upward='M310 172 C310 112 315 81 358 38';
+const paths=[
+ [outdoor,['Cooler air',upward,458,65,'In heating mode the coil takes heat from outdoor air. The fan sends cooler air upward.']],
+ [outdoor,['Warmer air',upward,458,65,'In cooling mode the coil releases heat from indoors. The fan sends warmer air upward.']],
+ [['Room air','M72 70 Q107 18 252 93',85,128,'The indoor unit draws room air in at the top and passes it across a coil.'],['Air out','M314 213 C318 281 252 343 135 390',148,446,'The lower vane directs heated or cooled air back into the room.']],
+ [['Rear intake','M539 119 Q515 168 412 217',476,66,'Outdoor air enters through the coil behind the cabinet.'],['Fan outlet','M242 243 C187 259 123 310 60 367',118,424,'The front fan blows air outdoors. Refrigerant carries heat between the units.']],
+ [['Return','M438 35 V358 Q438 400 344 396',500,228,'In this upflow example, return air enters the lower cabinet through the side duct.'],['Supply','M330 395 Q270 395 266 322 V54',173,169,'The blower pushes air past the heat exchanger and up into the supply duct. The metal flue carries exhaust separately.']],
+ [['Return','M160 35 V351 Q160 405 298 395',103,218,'Room air returns through the large side duct to the blower at the bottom.'],['Supply','M325 395 Q279 395 279 330 V84',435,314,'Air warms as it passes the exchangers and rises into the supply duct. The white pipes handle combustion air and exhaust.']]
+];
+const overlay=q('.air'), toggle=q('.airToggle'), detail=q('.airDetail');
+let flowOn=true;
+function drawAir(){
+ overlay.hidden=!flowOn;
+ toggle.textContent=flowOn?'Hide airflow':'Show airflow';
+ toggle.setAttribute('aria-pressed',flowOn);
+ detail.textContent=flowOn?(pos>3?'Upflow example · Tap a label to trace the air':'Tap a label to trace the air'):'';
+ overlay.innerHTML=paths[pos].map(([label,path,x,y],i)=>{
+ const color=i?['#98dfff','#ffb36f','#fff5d6','#fff5d6','#ffb36f','#ffb36f'][pos]:'#8ce7ff';
+ return '<div class="stream" style="color:'+color+'"><svg aria-hidden="true" viewBox="0 0 600 506.25"><defs><marker id="tip'+i+'" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L12 6L0 12L3 6Z" fill="'+color+'"/></marker></defs><path d="'+path+'" fill="none" stroke="currentColor" stroke-width="6" stroke-opacity=".55" marker-end="url(#tip'+i+')"/><path class="pulse" d="'+path+'" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/></svg><button aria-pressed="false" style="left:'+x/6+'%;top:'+y/5.0625+'%">'+label+'</button></div>'
+ }).join('');
+ overlay.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+  paused=true;schedule();
+  const select=b.getAttribute('aria-pressed')!=='true';
+  overlay.querySelectorAll('button').forEach((v,j)=>{v.setAttribute('aria-pressed',select&&i===j);v.parentElement.classList.toggle('dim',select&&j!==i)});
+  detail.textContent=select?paths[pos][i][4]:'Tap a label to trace the air';
+ });
+}
+toggle.onclick=()=>{flowOn=!flowOn;paused=true;schedule();drawAir()};
 function schedule(){
  clearTimeout(timer);
  play.textContent=paused?'Play slides':'Pause slides';
@@ -223,6 +266,9 @@ function show(n,dir=0){
  frame.querySelectorAll("img").forEach(node=>{if(node!==old)node.remove()});
  if(old){old.setAttribute("aria-hidden","true");old.getAnimations().forEach(a=>a.cancel())}
  frame.append(img);
+ drawAir();
+ overlay.getAnimations().forEach(a=>a.cancel());
+ if(dir&&!still.matches)overlay.animate([{opacity:0},{opacity:1}],{delay:550,duration:200,fill:'backwards'});
  if(old){
   if(dir&&!still.matches){
    const opt={duration:620,easing:'cubic-bezier(.22,.68,.22,1)'};
@@ -240,7 +286,7 @@ q('.next').onclick=()=>manual(pos+1,1);
 play.onclick=()=>{paused=!paused;schedule()};
 root.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const d=e.key==='ArrowRight'?1:-1;manual(pos+d,d)}});
 root.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')&&e.target!==play){paused=true;schedule()}});
-frame.onpointerdown=e=>{start=[e.clientX,e.clientY];frame.setPointerCapture(e.pointerId)};
+frame.onpointerdown=e=>{if(e.target.closest('button'))return;start=[e.clientX,e.clientY];frame.setPointerCapture(e.pointerId)};
 frame.onpointercancel=()=>start=null;
 frame.onpointerup=e=>{if(!start)return;const dx=start[0]-e.clientX,dy=start[1]-e.clientY;start=null;if(Math.abs(dx)>Math.max(40,Math.abs(dy)*1.4))manual(pos+Math.sign(dx),Math.sign(dx))};
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting&&entry.intersectionRatio>=.25;
