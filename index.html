@@ -216,6 +216,16 @@ footer a{margin-left:10px}
  #systems .caption{min-height:1.6em}
 }
 @media(max-width:380px){#systems .controls button{padding-inline:5px;font-size:12px}}
+#systems .magnify{background:#16384f;color:#fff;padding-inline:14px;margin-left:6px}
+.mechanism{transform-origin:0 0;transition:transform .55s ease;filter:drop-shadow(0 2px 3px #00111f)}
+.internal{filter:drop-shadow(0 1px 2px #00111f)}
+.zoomed .mechanism{transform:var(--zoom)}
+.zoomed .lid,.zoomed .air{visibility:hidden}
+.zoomed .cut{background:radial-gradient(#244156,#061626)}
+.zoomed .internal{stroke-width:3;marker-end:url(#airHead);stroke-dasharray:8 14}
+.zoomed .mechanism{overflow:visible}
+@media(prefers-reduced-motion:reduce){.mechanism{transition:none}}
+@media(max-width:380px){#systems .inspect,#systems .magnify{min-width:0;padding-inline:10px}}
 </style></head>
 <body id="top"><header><a class="brand" href="#top">Main Mechanical<small>Heating &amp; Cooling</small></a><nav aria-label="Main"><a href="#service">Services</a><a href="#rooms">Your home</a><a href="#about">About</a><a href="#contact">Contact</a></nav><a class="call" aria-label="Call Main Mechanical Heating and Cooling at 406 595 7301" href="tel:+14065957301">Call Now <span class="num">(406) 595-7301</span></a></header>
 <main><section class="hero"><div class="stage"><div class="landscape">
@@ -240,7 +250,7 @@ footer a{margin-left:10px}
 <div class="holdUnits"><section id="systems"><div><div class="kicker">Inside your home</div><h2>Follow the <em>heat.</em></h2>
 <div class="tabs"><button>Heat pump</button><button>Mini-split</button><button>Furnace</button></div>
 <p id="explain" aria-live="polite"></p><div class="choices"><button></button><button></button></div><div class="controls"><button class="prev" aria-label="Previous view">←</button><button class="next" aria-label="Next view">→</button><button class="airToggle"></button><button class="rotation">Pause slides</button></div></div>
-<figure><div class="equipment"><div class="cut"></div><div class="air"></div></div><figcaption><button class="inspect">See inside</button><div class="airDetail" aria-live="polite"></div><div class="caption"></div><small>Illustrative cutaway · AI equipment image</small></figcaption></figure></section></div>
+<figure><div class="equipment"><div class="cut"></div><div class="air"></div></div><figcaption><button class="inspect">See inside</button><button class="magnify" aria-pressed="false">Close-up</button><div class="airDetail" aria-live="polite"></div><div class="caption"></div><small>Illustrative cutaway · AI equipment image</small></figcaption></figure></section></div>
 <section class="story" id="comfort"><div class="story-frame">
 <div class="photo"><img src="comfort.webp" srcset="comfort-small.webp 1600w, comfort.webp 2400w" sizes="100vw" width="2400" height="1350" alt="Illustration of a parent and child reading by a snowy window." loading="lazy"></div>
 <div class="words"><div class="kicker">02 &nbsp; / &nbsp; Everyday comfort</div>
@@ -299,9 +309,9 @@ const paths=[
  [outdoor,['Cooler air',upward,458,65,'In heating mode the coil takes heat from outdoor air. The fan sends cooler air upward.']],
  [outdoor,['Warmer air',upward,458,65,'In cooling mode the coil releases heat from indoors. The fan sends warmer air upward.']],
  [['Room air','M72 70 Q107 18 252 93',85,128,'The indoor unit draws room air in at the top and passes it across a coil.'],['Air out','M314 213 C318 281 252 343 135 390',148,446,'The lower vane directs heated or cooled air back into the room.']],
- [['Rear intake','M539 119 Q515 168 412 217',476,66,'Outdoor air enters through the coil behind the cabinet.'],['Fan outlet','M242 243 C187 259 123 310 60 367',118,424,'The front fan blows air outdoors. Refrigerant carries heat between the units.']],
- [['Return','M438 35 V358 Q438 400 344 396',500,228,'In this upflow example, return air enters the lower cabinet through the side duct.'],['Supply','M330 395 Q270 395 266 322 V54',173,169,'The blower pushes air past the heat exchanger and up into the supply duct. The metal flue carries exhaust separately.']],
- [['Return','M160 35 V351 Q160 405 298 395',103,218,'Room air returns through the large side duct to the blower at the bottom.'],['Supply','M325 395 Q279 395 279 330 V84',435,314,'Air warms as it passes the exchangers and rises into the supply duct. The white pipes handle combustion air and exhaust.']]
+ [['Rear intake','M466 106 Q374 101 330 167',476,66,'Outdoor air enters through the coil behind the cabinet.'],['Fan outlet','M252 248 C187 259 123 310 60 367',118,424,'The front fan blows air outdoors. Refrigerant carries heat between the units.']],
+ [['Return','M438 35 V358 Q438 400 344 396',500,228,'In this upflow example, return air enters the lower cabinet through the side duct.'],['Supply','M295 226 Q266 200 266 168 V54',173,169,'The blower pushes air past the heat exchanger and up into the supply duct. The metal flue carries exhaust separately.']],
+ [['Return','M160 35 V351 Q160 405 298 395',103,218,'Room air returns through the large side duct to the blower at the bottom.'],['Supply','M320 226 Q279 207 279 175 V84',435,314,'Air warms as it passes the exchangers and rises into the supply duct. The white pipes handle combustion air and exhaust.']]
 ];
 const overlay=q('.air'), toggle=q('.airToggle'), detail=q('.airDetail');
 let flowOn=true;
@@ -320,25 +330,31 @@ const insideText=[
  'Air passes the secondary exchanger first, then the hotter primary exchanger. Exhaust travels separately.'
 ];
 let override=null, opened=false;
+const magnify=q('.magnify');
+function zoomView(on){
+ frame.classList.toggle('zoomed',on);
+ magnify.textContent=on?'Full view':'Close-up';
+ magnify.setAttribute('aria-pressed',on);
+}
+magnify.onclick=()=>{
+ paused=true;schedule();override=true;openUnit(true);
+ zoomView(!frame.classList.contains('zoomed'));
+};
 function renderCut(){
- const [x,y,w,h,dx,dy]=cabinets[pos],cx=x+w/2;
- const fan=(a,b,r,flat=1)=>'<g transform="translate('+a+' '+b+') scale('+r/50+' '+r*flat/50+')"><circle r="49" fill="#0a1620" stroke="#90a9bb" stroke-width="4"/><g class="rotor">'+Array.from({length:5},(_,n)=>'<path transform="rotate('+n*72+')" d="M0 0Q-29 -28 -10 -45Q25 -44 6 -4Z" fill="url(#steel)"/>').join('')+'</g><circle r="11" fill="url(#steel)"/></g>';
- const coil=(a,b,W,H)=>'<rect x="'+a+'" y="'+b+'" width="'+W+'" height="'+H+'" fill="url(#fins)" stroke="#99adbb" stroke-width="3"/>'+[.22,.5,.78].map(t=>'<path d="M'+a+' '+(b+H*t)+'h'+W+'" stroke="url(#bronze)" stroke-width="6"/>').join('');
- let parts,route;
- if(pos<2){
- parts=coil(x+10,y+68,w-20,92)+fan(cx,y+36,70,.36);
- route='M'+(x+5)+' 265 Q'+cx+' 310 '+cx+' 228 V175';
- }else if(pos===2){
- parts='<g transform="rotate(-9 300 160)">'+coil(176,111,250,53)+'<rect x="180" y="171" width="242" height="33" rx="13" fill="url(#drum)"/></g>';
- route='M252 93 Q263 145 314 180V213';
- }else if(pos===3){
- parts=coil(205,173,142,157)+fan(251,244,63);
- route='M412 217 Q326 188 242 243';
- }else{
- parts='<g transform="translate('+cx+' 396)"><circle r="40" fill="#203747" stroke="url(#steel)" stroke-width="5"/><g class="rotor"><circle r="29" fill="none" stroke="#bbcdd7" stroke-width="15" stroke-dasharray="4 3"/><circle r="15" fill="url(#steel)"/></g></g>'+[0,1,2].map(i=>'<path d="M'+(x+17+i*30)+' 308v-60q0 -19 16 -6v66" fill="none" stroke="url(#bronze)" stroke-width="11"/>').join('')+(pos===5?coil(x+7,318,w-14,30):'');
- route=pos===4?'M344 396H330':'M298 395H325';
- }
- cut.innerHTML='<svg viewBox="0 0 600 506.25" aria-hidden="true"><defs><linearGradient id="steel" x2=".8" y2="1"><stop stop-color="#4c6170"/><stop offset=".5" stop-color="#effaff"/><stop offset="1" stop-color="#526579"/></linearGradient><linearGradient id="bronze" x2=".3" y2="1"><stop stop-color="#ab5736"/><stop offset=".45" stop-color="#ffd29a"/><stop offset="1" stop-color="#aa4c25"/></linearGradient><pattern id="fins" width="5" height="6" patternUnits="userSpaceOnUse"><rect width="5" height="6" fill="#243949"/><path d="M1 0V6" stroke="#88a5b9" stroke-width="2"/></pattern><pattern id="drum" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="6" height="8" fill="url(#steel)"/></pattern></defs><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="5" fill="#081521" stroke="url(#steel)" stroke-width="6"/>'+parts+'<path class="pulse internal" d="'+route+'" fill="none" stroke="#96edff" stroke-width="6"/></svg>';
+ const [x,y,w,h,dx,dy]=cabinets[pos];
+ const src='inside-'+[0,0,1,2,3,4][pos]+'.webp';
+ const aspect=[.93,.93,2.48,1.39,.636,.636][pos];const scale=Math.min(490/(h*aspect),420/h),sx=scale*h*aspect/w;
+ const tx=300-(x+w/2)*sx,ty=253-(y+h/2)*scale;
+ cut.style.setProperty('--zoom','translate('+tx/6+'%,'+ty/5.0625+'%) scale('+sx+','+scale+')');
+ const routes=[
+ 'M223 265 Q252 220 301 218 L310 172',
+ 'M223 265 Q252 220 301 218 L310 172',
+ 'M252 93 Q263 145 314 180V213',
+ 'M330 167 Q292 180 252 248',
+ 'M344 396H320 Q294 389 295 354 V226',
+ 'M298 395H310 Q320 380 320 350 V226'
+ ];
+ cut.innerHTML='<svg class="mechanism" viewBox="0 0 600 506.25" aria-hidden="true"><defs><marker id="airHead" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path fill="#fff" d="M0 0L5 2.5L0 5L1 2.5Z"/></marker></defs><image href="'+src+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none"/><path class="pulse internal" d="'+routes[pos]+'" fill="none" stroke="'+(pos>3?'#ffbf76':'#97e4ff')+'"  stroke-width="4"/></svg>';
  const lid=document.createElement('div');
  lid.className='lid';
  lid.style.cssText='background-image:url(equipment-'+pos+'.webp);clip-path:inset('+y/5.0625+'% '+(100-(x+w)/6)+'% '+(100-(y+h)/5.0625)+'% '+x/6+'%);--dx:'+dx/6+'%;--dy:'+dy/5.0625+'%';
@@ -346,7 +362,7 @@ function renderCut(){
 }
 function openUnit(value,force=false){
  if(!force&&value===opened)return;
- opened=value;
+ const changed=opened!==value;opened=value;if(!opened)zoomView(false);if(changed&&pos>=3)drawAir();
  frame.classList.toggle('opened',value);
  switcher.textContent=value?'Close unit':'See inside';
  switcher.setAttribute('aria-pressed',value);
@@ -372,6 +388,8 @@ function drawAir(){
  toggle.setAttribute('aria-pressed',flowOn);
  detail.textContent=flowOn?(pos>3?'Upflow example · Tap a label to trace the air':'Tap a label to trace the air'):'';
  overlay.innerHTML=paths[pos].map(([label,path,x,y],i)=>{
+ if(pos===3&&i===0&&!opened)path='M539 119 Q515 168 359 217';
+ if(pos>3&&i===1&&!opened)path=(pos===4?'M344 396 L295 226 ':'M298 395 L320 226 ')+path.slice(8);
  const color=i?['#98dfff','#ffb36f','#fff5d6','#fff5d6','#ffb36f','#ffb36f'][pos]:'#8ce7ff';
  return '<div class="stream" style="color:'+color+'"><svg aria-hidden="true" viewBox="0 0 600 506.25"><defs><marker id="tip'+i+'" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L12 6L0 12L3 6Z" fill="'+color+'"/></marker></defs><path d="'+path+'" fill="none" stroke="currentColor" stroke-width="6" stroke-opacity=".55" marker-end="url(#tip'+i+')"/><path class="pulse" d="'+path+'" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/></svg><button aria-pressed="false" style="left:'+x/6+'%;top:'+y/5.0625+'%">'+label+'</button></div>'
  }).join('');
@@ -422,14 +440,14 @@ topics.forEach((b,i)=>b.onclick=()=>manual(i*2,Math.sign(i*2-pos)));
 modes.forEach((b,i)=>b.onclick=()=>manual(pos-pos%2+i,Math.sign(i-pos%2)));
 q('.prev').onclick=()=>manual(pos-1,-1);
 q('.next').onclick=()=>manual(pos+1,1);
-play.onclick=()=>{paused=!paused;schedule()};
+play.onclick=()=>{zoomView(false);paused=!paused;schedule()};
 root.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const d=e.key==='ArrowRight'?1:-1;manual(pos+d,d)}});
 root.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')&&e.target!==play){paused=true;schedule()}});
 frame.onpointerdown=e=>{if(e.target.closest('button'))return;start=[e.clientX,e.clientY];frame.setPointerCapture(e.pointerId)};
 frame.onpointercancel=()=>start=null;
 frame.onpointerup=e=>{if(!start)return;const dx=start[0]-e.clientX,dy=start[1]-e.clientY;start=null;if(Math.abs(dx)>Math.max(40,Math.abs(dy)*1.4))manual(pos+Math.sign(dx),Math.sign(dx))};
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting&&entry.intersectionRatio>=.25;
- if(visible&&!frame.dataset.ready){frame.dataset.ready='1';for(let i=1;i<6;i++){const preload=new Image();preload.src='equipment-'+i+'.webp'}}
+ if(visible&&!frame.dataset.ready){frame.dataset.ready='1';for(let i=0;i<5;i++){const asset=new Image();asset.src='inside-'+i+'.webp'}for(let i=1;i<6;i++){const preload=new Image();preload.src='equipment-'+i+'.webp'}}
  schedule()},{threshold:0.25}).observe(frame);
 document.addEventListener('visibilitychange',schedule);
 still.addEventListener('change',()=>{paused=true;schedule()});
