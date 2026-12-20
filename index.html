@@ -207,6 +207,15 @@ footer a{margin-left:10px}
  #systems .airDetail{min-height:5.5em}
 }
 @media(prefers-reduced-motion:reduce){.holdUnits:after{display:none}#systems{position:relative;top:auto!important}.cut,.lid{transition:none}.opened .rotor{animation:none}}
+@media(max-width:899px){
+ .holdUnits{overflow-anchor:none}
+ .holdUnits:after{height:128svh}
+ #systems #explain{min-height:6em}
+ #systems .airDetail{min-height:5.65em}
+ #systems .controls{flex-wrap:nowrap}
+ #systems .caption{min-height:1.6em}
+}
+@media(max-width:380px){#systems .controls button{padding-inline:5px;font-size:12px}}
 </style></head>
 <body id="top"><header><a class="brand" href="#top">Main Mechanical<small>Heating &amp; Cooling</small></a><nav aria-label="Main"><a href="#service">Services</a><a href="#rooms">Your home</a><a href="#about">About</a><a href="#contact">Contact</a></nav><a class="call" aria-label="Call Main Mechanical Heating and Cooling at 406 595 7301" href="tel:+14065957301">Call Now <span class="num">(406) 595-7301</span></a></header>
 <main><section class="hero"><div class="stage"><div class="landscape">
@@ -249,6 +258,28 @@ footer a{margin-left:10px}
 <form><p>Demo only. Use sample details. Nothing is sent or saved.</p><label>First name<input autocomplete="off"></label><label>Last name<input autocomplete="off"></label><label>Email<input type="email" autocomplete="off"></label><label>Phone<input type="tel" autocomplete="off"></label><button type="button">Preview callback request</button><output></output></form></section></main>
 <footer>Website concept by Forever Gold AI · Independent preview · All scenes are AI illustrations. People, homes and equipment are illustrative. Calls and email reach Main Mechanical directly.</footer>
 <script>
+// Keep the same scroll geometry as mobile browser chrome expands and retracts.
+// Re-measure the small viewport on rotation or a real change in layout width.
+const pageStyle=document.querySelector('style'), baseCSS=pageStyle.textContent;
+let layoutWidth=0,phoneHeight=0;
+function measurePhone(){
+ if(layoutWidth===document.documentElement.clientWidth)return;
+ layoutWidth=document.documentElement.clientWidth;
+ if(layoutWidth>=900){
+  if(phoneHeight)pageStyle.textContent=baseCSS;
+  phoneHeight=0;return;
+ }
+ const probe=document.createElement('div');
+ probe.style.cssText='position:fixed;visibility:hidden;pointer-events:none;height:100vh;height:100svh';
+ document.body.append(probe);
+ phoneHeight=probe.offsetHeight;probe.remove();
+ // Freeze height breakpoints too, so short-screen layouts cannot switch mid-swipe.
+ pageStyle.textContent=baseCSS.replace(/([0-9]+)svh/g,(_,v)=>Number(v)*phoneHeight/100+'px')
+  .replace(/\(max-height:(\d+)px\)/g,(_,limit)=>phoneHeight<=+limit?'(min-width:0px)':'(max-width:0px)');
+}
+measurePhone();
+addEventListener('resize',measurePhone);
+
 {
 const root=document.querySelector('#systems'), q=s=>root.querySelector(s);
 const topics=[...root.querySelectorAll('.tabs button')], modes=[...root.querySelectorAll('.choices button')];
@@ -323,7 +354,7 @@ function openUnit(value,force=false){
 }
 switcher.onclick=()=>{paused=true;schedule();override=!opened;openUnit(override)};
 function fitStage(){
- const room=Math.max(0,root.offsetHeight-innerHeight+76);
+ const room=Math.max(0,root.offsetHeight-(phoneHeight||innerHeight)+76);
  root.style.top=(76-Math.min(room,frame.offsetTop||room))+'px';
  updateCut();
 }
@@ -415,7 +446,7 @@ document.querySelector('form button').onclick=()=>document.querySelector('output
 const stage=document.querySelector('.stage'),hero=document.querySelector('.hero'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
 const stories=Array.from(document.querySelectorAll('.story'));
 function sizeStories(){
- roomTrack.classList.toggle('loose',roomTrack.firstElementChild.offsetHeight>innerHeight-70);
+ roomTrack.classList.toggle('loose',roomTrack.firstElementChild.offsetHeight>(phoneHeight||innerHeight)-70);
  for(const story of stories){
    const frame=story.firstElementChild;
    story.classList.toggle('loose',frame.offsetHeight>parseFloat(getComputedStyle(frame).minHeight)+2);
